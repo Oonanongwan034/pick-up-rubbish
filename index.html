@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SDGs Plastic-Free Sustainability – Beach Cleanup</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Beach background */
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to top, #f3dba0 0%, #87ceeb 100%);
+            overflow: hidden;
+        }
+
+        /* Header */
+        #header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            box-sizing: border-box;
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        #game-title {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        #score-board {
+            font-size: 20px;
+            text-align: right;
+        }
+
+        /* Trash */
+        .trash {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .trash:hover {
+            transform: scale(1.2);
+        }
+
+        /* Message */
+        #message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px 40px;
+            border-radius: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="header">
+            <div id="game-title">SDGs Plastic-Free Sustainability – Beach Cleanup</div>
+            <div id="score-board">Score: 0 | Collected: 0 / 50</div>
+        </div>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        const gameContainer = document.getElementById('game-container');
+        const scoreBoard = document.getElementById('score-board');
+        const messageBox = document.getElementById('message');
+
+        const trashTypes = [
+            {name: 'plastic-bottle', score: 10, size: 40, src: 'https://i.imgur.com/O4uV7VF.png'},
+            {name: 'paper-container', score: 8, size: 35, src: 'https://i.imgur.com/F6l5Zgb.png'},
+            {name: 'plastic-bag', score: 12, size: 50, src: 'https://i.imgur.com/kQXhZ7g.png'},
+            {name: 'styrofoam', score: 15, size: 45, src: 'https://i.imgur.com/lYWbKvg.png'},
+            {name: 'drink-cup', score: 7, size: 30, src: 'https://i.imgur.com/5m6aR8L.png'}
+        ];
+
+        const totalTrash = 50;
+        let score = 0;
+        let collected = 0;
+
+        // Function to create trash
+        function createTrash() {
+            for (let i = 0; i < totalTrash; i++) {
+                const trashType = trashTypes[Math.floor(Math.random() * trashTypes.length)];
+                const trash = document.createElement('img');
+                trash.src = trashType.src;
+                trash.classList.add('trash');
+                trash.dataset.score = trashType.score;
+
+                // Random size variation
+                const size = trashType.size + Math.floor(Math.random() * 20) - 10;
+                trash.style.width = `${size}px`;
+                trash.style.height = 'auto';
+
+                // Random rotation
+                const rotation = Math.floor(Math.random() * 360);
+                trash.style.transform = `rotate(${rotation}deg)`;
+
+                // Random position in lower half of screen
+                const maxX = window.innerWidth - size;
+                const minY = window.innerHeight / 2;
+                const maxY = window.innerHeight - size;
+
+                const posX = Math.random() * maxX;
+                const posY = minY + Math.random() * (maxY - minY);
+
+                trash.style.left = `${posX}px`;
+                trash.style.top = `${posY}px`;
+
+                // Click event
+                trash.addEventListener('click', function() {
+                    score += parseInt(this.dataset.score);
+                    collected += 1;
+                    scoreBoard.textContent = `Score: ${score} | Collected: ${collected} / ${totalTrash}`;
+                    this.remove();
+                    if (collected === totalTrash) {
+                        messageBox.textContent = "Mission Complete! Go to the Next Level!";
+                        messageBox.style.display = 'block';
+                    }
+                });
+
+                gameContainer.appendChild(trash);
+            }
+        }
+
+        createTrash();
+
+        // Adjust trash positions on window resize
+        window.addEventListener('resize', () => {
+            document.querySelectorAll('.trash').forEach(trash => {
+                const size = trash.offsetWidth;
+                const maxX = window.innerWidth - size;
+                const minY = window.innerHeight / 2;
+                const maxY = window.innerHeight - size;
+
+                const posX = Math.random() * maxX;
+                const posY = minY + Math.random() * (maxY - minY);
+
+                trash.style.left = `${posX}px`;
+                trash.style.top = `${posY}px`;
+            });
+        });
+    </script>
+</body>
+</html>
